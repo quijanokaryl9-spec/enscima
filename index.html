@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ENSCIMA ZONE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+:root{
+  --violet:#8A2BE2;--purple:#6A11CB;--pink:#FF69B4;--blue:#2575FC;
+  --yellow:#FFD700;--dark-pink:#C71585;--dark-blue:#00008B;
+  --light-purple:#D9BFFF;--black:#000;--white:#fff;
+}
+*{box-sizing:border-box}
+body{
+  font-family:'Press Start 2P',cursive,monospace;margin:0;padding:0;
+  background:linear-gradient(135deg,var(--violet),var(--pink),var(--blue));
+  background-size:400% 400%;animation:gradientBG 15s ease infinite;color:var(--white);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+@keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+header{background:rgba(0,0,0,0.8);padding:28px 18px;border-bottom:6px solid var(--yellow);text-align:center;text-shadow:3px 3px 0 var(--black)}
+header h1{font-size:2.4rem;margin:0;color:var(--yellow);animation:bounce 2.5s infinite}
+header p{margin:8px 0 0;color:var(--white);font-weight:700;font-size:0.9rem}
+@keyframes bounce{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}60%{transform:translateY(-6px)}}
+nav{background:var(--dark-blue);padding:12px;text-align:center;box-shadow:0 4px 8px rgba(0,0,0,0.7)}
+.nav-main{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+nav a, .nav-button {color:var(--pink);font-weight:700;margin:0 12px;text-decoration:none;cursor:pointer}
+nav a:hover, .nav-button:hover{color:var(--yellow)}
+main{max-width:960px;margin:28px auto;background:var(--white);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,0.25);padding:20px;color:var(--black)}
+.game-section,.about-section,.leaderboard-section{display:none;padding:18px 24px;text-align:center}
+.game-section.active,.about-section.active,.leaderboard-section.active{display:block}
+h2{color:var(--purple);font-size:1.6rem;margin-bottom:6px;text-shadow:1px 1px 3px var(--blue)}
+.instructions{font-size:0.95rem;font-weight:700;color:var(--dark-blue);margin-bottom:16px}
+canvas{display:block;margin:12px auto;border:2px solid var(--dark-blue);background:var(--light-purple);touch-action:none}
+.btn-game{display:inline-block;padding:10px 18px;border-radius:18px;border:0;background:linear-gradient(45deg,var(--dark-pink),var(--purple));color:var(--white);cursor:pointer;font-weight:700;margin:8px}
+.scorebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.score{font-weight:900;color:var(--dark-blue)}
+.touch-controls{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.touch-controls button{padding:10px 14px;border-radius:12px;border:0;background:var(--purple);color:white;font-weight:800}
+#modal, #nameModal, #videoModal {
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;
+  width:88%;max-width:820px;max-height:78vh;overflow:auto;background:var(--white);color:var(--black);padding:18px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.6);display:none;
+}
+.q-title{font-weight:900;margin-bottom:8px;white-space:pre-line}
+.q-choices{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.choice-btn{padding:12px;border-radius:12px;border:0;background:linear-gradient(45deg,var(--dark-pink),var(--purple));color:white;font-weight:800;cursor:pointer;text-shadow:1px 1px 2px var(--black)}
+#modal .close{margin-top:12px;padding:10px 14px;border-radius:10px;border:0;background:var(--blue);color:white;font-weight:800;cursor:pointer}
+.feedback{margin-top:10px;font-weight:900}
+#nameModal input, #nameModal select{padding:8px;width:80%;border-radius:8px;border:1px solid #aaa;font-family:inherit}
+#nameModal button{padding:10px 20px;border:0;border-radius:8px;background:linear-gradient(45deg,var(--dark-pink),var(--purple));color:var(--white);font-weight:700;cursor:pointer;font-family:inherit}
+.leaderboard-list{max-width:700px;margin:0 auto;text-align:left}
+.row{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid #eee}
+.small{font-size:12px;color:#666}
+.game-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.stat-box{display:inline-block;padding:8px 10px;border-radius:8px;background:#f6f6ff;margin:4px;color:var(--dark-blue);font-weight:800}
+.video-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.pass-badge{display:inline-block;padding:6px 10px;border-radius:10px;background:linear-gradient(45deg,var(--violet),var(--purple));color:white;font-weight:800;margin-left:8px}
+.footer-note{font-size:11px;color:#333;margin-top:12px}
+@media (max-width:720px){header h1{font-size:1.4rem}main{margin:12px}}
+</style>
+</head>
+<body>
+<!-- Name Modal -->
+<div id="nameModal">
+  <h2>Welcome to ENSCIMA ZONE</h2>
+  <p id="nameIntro">Please enter your name and grade to start:</p>
+  <input type="text" id="userNameInput" placeholder="Your name here" />
+  <br /><br />
+  <select id="userGradeSelect" aria-label="Select grade">
+    <option value="">Select grade</option>
+    <option value="7">Grade 7</option>
+    <option value="8">Grade 8</option>
+    <option value="9">Grade 9</option>
+    <option value="10">Grade 10</option>
+    <option value="11">Grade 11</option>
+    <option value="12">Grade 12</option>
+  </select>
+  <br /><br />
+  <button id="startButton">Start</button>
+</div>
+
+<header>
+  <h1>🎮 ENSCIMA ZONE 🎮</h1>
+  <p>Where Learning Comes Alive: English, Science & Mathematics Games!</p>
+</header>
+
+<nav>
+  <div class="nav-main">
+    <a onclick="showSection('home'); return false">Home</a>
+    <a class="nav-button" onclick="start('claw'); return false">Claw Machine (English)</a>
+    <a class="nav-button" onclick="start('fishing'); return false">Fishing Game (Science)</a>
+    <a class="nav-button" onclick="start('balloon'); return false">Pop the Balloon (Math)</a>
+    <a onclick="showSection('about'); return false">About</a>
+    <a onclick="showSection('leaderboard'); return false">Leaderboard</a>
+  </div>
+</nav>
+
+<main>
+  <section id="home" class="game-section active">
+    <p id="welcomeMessage"></p>
+    <h2>Welcome -- choose a game</h2>
+    <p class="instructions">Your full question bank is included. When you catch/grab/pop, answer the multiple-choice question for points. Submit your best scores to the leaderboard!</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button class="btn-game" onclick="start('claw')">Start Claw</button>
+      <button class="btn-game" onclick="start('fishing')">Start Fishing</button>
+      <button class="btn-game" onclick="start('balloon')">Start Balloon</button>
+    </div>
+    <p class="footer-note">Tip: Use arrow keys and SPACE. Use touch buttons on mobile.</p>
+  </section>
+
+  <!-- CLAW -->
+  <section id="claw-game" class="game-section">
+    <h2>Claw Machine (English) <span id="clawPass" class="pass-badge"></span></h2>
+    <div class="scorebar">
+      <div class="score">Score: <span id="clawScore">0</span>  •  Attempts: <span id="clawAttempts">0</span></div>
+      <div>Controls: ← → to move • SPACE to drop</div>
+    </div>
+    <p class="instructions">Catch shapes — each catch opens an English multiple-choice question from your bank. Points only awarded when you answer correctly.</p>
+    <canvas id="clawCanvas" width="600" height="400"></canvas>
+    <div class="touch-controls">
+      <button id="clawLeft">◀</button>
+      <button id="clawDrop">DROP</button>
+      <button id="clawRight">▶</button>
+    </div>
+    <div class="game-actions">
+      <button class="btn-game" onclick="openVideoModal('claw')">Videos (Grammar/Synonyms/Prefixes/Plurals)</button>
+      <button class="btn-game" onclick="submitScore('claw')">Submit Score</button>
+      <button class="btn-game" onclick="resetGame('claw')">Reset</button>
+    </div>
+    <div style="margin-top:8px">
+      <span class="stat-box">Correct: <span id="clawCorrect">0</span></span>
+      <span class="stat-box">Accuracy: <span id="clawPct">0%</span></span>
+    </div>
+  </section>
+
+  <!-- FISHING -->
+  <section id="fishing-game" class="game-section">
+    <h2>Fishing Game (Science) <span id="fishPass" class="pass-badge"></span></h2>
+    <div class="scorebar">
+      <div class="score">Score: <span id="fishScore">0</span>  •  Attempts: <span id="fishAttempts">0</span></div>
+      <div>Controls: ← → to move • SPACE to lower net</div>
+    </div>
+    <p class="instructions">Catch fish to answer Science multiple-choice questions. Watch out for bombs!</p>
+    <canvas id="fishingCanvas" width="600" height="400"></canvas>
+    <div class="touch-controls">
+      <button id="fishLeft">◀</button>
+      <button id="fishNet">NET</button>
+      <button id="fishRight">▶</button>
+    </div>
+    <div class="game-actions">
+      <button class="btn-game" onclick="openVideoModal('fishing')">Videos (Science topics)</button>
+      <button class="btn-game" onclick="submitScore('fishing')">Submit Score</button>
+      <button class="btn-game" onclick="resetGame('fishing')">Reset</button>
+    </div>
+    <div style="margin-top:8px">
+      <span class="stat-box">Correct: <span id="fishCorrect">0</span></span>
+      <span class="stat-box">Accuracy: <span id="fishPct">0%</span></span>
+    </div>
+  </section>
+
+  <!-- BALLOON -->
+  <section id="balloon-game" class="game-section">
+    <h2>Pop the Balloon (Math) <span id="balloonPass" class="pass-badge"></span></h2>
+    <div class="scorebar">
+      <div class="score">Score: <span id="balloonScore">0</span>  •  Attempts: <span id="balloonAttempts">0</span></div>
+      <div>Controls: ← → to move • SPACE to shoot</div>
+    </div>
+    <p class="instructions">Pop balloon → answer Math/Geometry multiple-choice questions. Points only when correct.</p>
+    <canvas id="balloonCanvas" width="600" height="400"></canvas>
+    <div class="touch-controls">
+      <button id="ballLeft">◀</button>
+      <button id="ballShoot">SHOOT</button>
+      <button id="ballRight">▶</button>
+    </div>
+    <div class="game-actions">
+      <button class="btn-game" onclick="openVideoModal('balloon')">Videos (Add/Subtract/Multiply/Divide/Fractions/Geometry)</button>
+      <button class="btn-game" onclick="submitScore('balloon')">Submit Score</button>
+      <button class="btn-game" onclick="resetGame('balloon')">Reset</button>
+    </div>
+    <div style="margin-top:8px">
+      <span class="stat-box">Correct: <span id="balloonCorrect">0</span></span>
+      <span class="stat-box">Accuracy: <span id="balloonPct">0%</span></span>
+    </div>
+  </section>
+
+  <section id="about" class="about-section">
+    <h2>About ENSCIMA ZONE</h2>
+    <p>This site helps you prepare for your departmental examinations in <strong>English</strong>, <strong>Science</strong>, and <strong>Mathematics</strong>, using fun interactive games. Your original question banks are preserved.</p>
+    <h3>Passing thresholds by grade</h3>
+    <ul style="text-align:left;max-width:600px;margin:0 auto">
+      <li>Grade 7 — 75%</li>
+      <li>Grade 8 — 80%</li>
+      <li>Grade 9 &amp; 10 — 85%</li>
+      <li>Grade 11 &amp; 12 — 85%</li>
+    </ul>
+  </section>
+
+  <section id="leaderboard" class="leaderboard-section">
+    <h2>Leaderboard</h2>
+    <p class="instructions">Top scores are saved locally in your browser (localStorage). You can filter by game & grade.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+      <select id="lbGameSelect">
+        <option value="claw">Claw (English)</option>
+        <option value="fishing">Fishing (Science)</option>
+        <option value="balloon">Balloon (Math)</option>
+      </select>
+      <select id="lbGradeSelect">
+        <option value="">All grades</option>
+        <option value="7">Grade 7</option>
+        <option value="8">Grade 8</option>
+        <option value="9">Grade 9</option>
+        <option value="10">Grade 10</option>
+        <option value="11">Grade 11</option>
+        <option value="12">Grade 12</option>
+      </select>
+      <button class="btn-game" onclick="renderLeaderboard()">Show</button>
+      <button class="btn-game" onclick="clearLeaderboard()">Clear All</button>
+    </div>
+    <div id="leaderboardList" class="leaderboard-list"></div>
+  </section>
+</main>
+
+<!-- Modal for MCQ -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="qTitle">
+  <div id="qTitle" class="q-title"></div>
+  <div id="qChoices" class="q-choices"></div>
+  <div id="feedback" class="feedback"></div>
+  <button class="close" onclick="closeModal()">Close</button>
+</div>
+
+<!-- Video modal -->
+<div id="videoModal"></div>
+
+<!-- small audio effects (short silent/wave placeholders replaced by small beep style) -->
+<audio id="sGrab"><source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="/></audio>
+<audio id="sPop"><source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="/></audio>
+<audio id="sSplash"><source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="/></audio>
+
+<script>
+// --------------------------
+// Helpers & UI state
+// --------------------------
+
+// Keep your original question banks exactly as provided
+const SCIENCE_TERMS = [
+"Chlorine","Chloroform","Urine","Climate","Circular motion","Estrogen","Ovaries","Nephrons","Alveoli","Dinosaur",
+"Yaw","Uterus","Cirrhosis","Epicycles","Cistern","Asthma","Emphysema","Scrotum","Richter scale","Chordata",
+"Meteorite","Cerebrum","Meteor","Python","Constellation","Yolk","Convection","White corpuscles","Stroke","Venules"
+];
+const SCIENCE_DEFS = {
+"Chlorine":"Chemical used to purify water",
+"Chloroform":"Heavy, clear, colorless liquid used as anesthetic",
+"Urine":"A fluid substance secreted by the kidneys containing nitrogen and wastes",
+"Climate":"The sum total or average weather of a given place on earth",
+"Circular motion":"Motion of a body along a curved path of constant radius",
+"Estrogen":"A hormone that helps in the development of female characteristics like fuller breasts",
+"Ovaries":"Small oval shaped organs which produce the egg cells and female sex hormones",
+"Nephrons":"That part of the kidney where wastes in blood are eliminated",
+"Alveoli":"Air sacs surrounded by several blood vessels",
+"Dinosaur":"Any of a group of reptiles that lived on the earth during the Mesozoic era",
+"Yaw":"A turn by an airplane to the left or right",
+"Uterus":"The part of the body in mammals that holds and nourishes the young till birth",
+"Cirrhosis":"Hardening of any tissue, but particularly of the liver",
+"Epicycles":"Explained by Ptolemy as small cycles in which the planets move to explain the retrograde motion",
+"Cistern":"An often underground tank for storing water",
+"Asthma":"A common ailment of the respiratory system where the bronchial tubes are inflamed making it difficult for the person to breathe",
+"Emphysema":"Lung disease characterized by the thinning and loss of elasticity of lung tissue",
+"Scrotum":"A sac-like structure suspended outside the body containing testicles",
+"Richter scale":"A numerical scale of magnitude that runs from 1 to 10 scale that measures the magnitude scale of an earthquake",
+"Chordata":"Phylum of animals having spinal cords or backbones",
+"Meteorite":"A meteor which actually strikes the earth’s surface without burning up completely",
+"Cerebrum":"A large mass of white and gray neural fiber in the upper cranium",
+"Meteor":"A rocklike particle in space which revolves around the sun",
+"Python":"A large snake",
+"Constellation":"A group of celestial bodies usually made of stars that form a pattern in the sky",
+"Yolk":"The bright yellow substance of an egg",
+"Convection":"The transfer of heat by the movement of a heated material",
+"White corpuscles":"The cells in the blood that destroy disease germs",
+"Stroke":"Also known as cerebral apoplexy and cerebrovascular accident",
+"Venules":"The very tiny capillaries where the veins start"
+};
+
+const ENGLISH_MCQS = [
+{q:`"Engulfed" most nearly means:`, choices:["dry","scattered","exposed","completely covered"], answer:"completely covered"},
+{q:`"Petrified" most nearly means:`, choices:["frightened","energetic","happy","relaxed"], answer:"frightened"},
+{q:`"Astonished" most nearly means:`, choices:["bored","surprised","angry","confused"], answer:"surprised"},
+{q:`"Gigantic" most nearly means:`, choices:["tiny","slow","huge","short"], answer:"huge"},
+{q:`"Encounter" most nearly means:`, choices:["miss","leave","meeting","avoid"], answer:"meeting"},
+{q:`"Fortunately" most nearly means:`, choices:["sadly","dangerously","fearfully","luckily"], answer:"luckily"},
+{q:`"Calm" most nearly means:`, choices:["wild","angry","nervous","peaceful"], answer:"peaceful"},
+{q:`"Intended" most nearly means:`, choices:["forgotten","planned","rejected","delayed"], answer:"planned"},
+{q:`"Feeble" most nearly means:`, choices:["strong","tough","weak","loud"], answer:"weak"},
+{q:`"Abruptly" most nearly means:`, choices:["slowly","gently","suddenly","kindly"], answer:"suddenly"},
+{q:`"Astonishment" most nearly means:`, choices:["boredom","surprise","joy","regret"], answer:"surprise"},
+{q:`"Comprehend" most nearly means:`, choices:["forget","explain","guess","understand"], answer:"understand"}
+];
+
+const SYNONYMS = [
+{q:"To be Independent", choices:["to stand on one’s own feet","to rely on others","to give up","to be late"], answer:"to stand on one’s own feet"},
+{q:"Eventually", choices:["in the long run","immediately","never","right now"], answer:"in the long run"},
+{q:"Something very serious", choices:["no laughing matter","a joke","a game","a small issue"], answer:"no laughing matter"},
+{q:"Very seldom or never", choices:["once in a blue moon","every day","always","often"], answer:"once in a blue moon"},
+{q:"Something very easy to do", choices:["child’s play","difficult task","mission impossible","hard work"], answer:"child’s play"},
+{q:"Only just in time", choices:["in the nick of time","too late","never","always"], answer:"in the nick of time"},
+{q:"Impossible", choices:["out of the question","doable","easy","regular"], answer:"out of the question"},
+{q:"A narrow escape", choices:["a close shave","a big party","a disaster","a holiday"], answer:"a close shave"},
+{q:"Very comfortable", choices:["a bed of roses","a bed of nails","a problem","a task"], answer:"a bed of roses"},
+{q:"To boast about one’s self", choices:["to blow one’s own trumpet","to be humble","to hide","to run"], answer:"to blow one’s own trumpet"}
+];
+
+const PREFIX_TARGETS = [
+{blank:"_essential", correct:"in"},
+{blank:"_relevant", correct:"ir"},
+{blank:"_common", correct:"un"},
+{blank:"_advantage", correct:"dis"},
+{blank:"_visible", correct:"in"},
+{blank:"_legal", correct:"il"},
+{blank:"_continue", correct:"re"},
+{blank:"_expensive", correct:"in"},
+{blank:"_polite", correct:"im"},
+{blank:"_regular", correct:"ir"},
+{blank:"_known", correct:"un"},
+{blank:"_honest", correct:"dis"},
+{blank:"_distinct", correct:"in"},
+{blank:"_sufficient", correct:"in"},
+{blank:"_literate", correct:"il"},
+{blank:"_mortal", correct:"im"},
+{blank:"_logical", correct:"il"},
+{blank:"_existent", correct:"pre"}
+];
+
+const PLURALS = [
+{sing:"dog", plural:"dogs"},
+{sing:"man", plural:"men"},
+{sing:"baby", plural:"babies"},
+{sing:"monkey", plural:"monkeys"},
+{sing:"gentleman", plural:"gentlemen"},
+{sing:"officer in charge", plural:"officers in charge"},
+{sing:"fish", plural:"fish"},
+{sing:"toy", plural:"toys"},
+{sing:"country", plural:"countries"},
+{sing:"knife", plural:"knives"},
+{sing:"dress", plural:"dresses"},
+{sing:"cockroach", plural:"cockroaches"},
+{sing:"tooth", plural:"teeth"},
+{sing:"sister in law", plural:"sisters in law"},
+{sing:"leaf", plural:"leaves"},
+{sing:"vehicle", plural:"vehicles"},
+{sing:"wife", plural:"wives"},
+{sing:"lady", plural:"ladies"}
+];
+
+const MATH_ITEMS = [
+{q:"Area of circle (formula)?", choices:["π · r²","2 · π · r","π · d","r²"], answer:"π · r²"},
+{q:"Circumference of circle (formula)?", choices:["2 · π · r","π · r²","π · d²","(n-2)×180°"], answer:"2 · π · r"},
+{q:"Area of square (side = s)?", choices:["s²","4 × s","2 × s","s × s²"], answer:"s²"},
+{q:"Perimeter of rectangle (l,w)?", choices:["2(l + w)","l + w","l × w","(l + w)/2"], answer:"2(l + w)"},
+{q:"Area of triangle (base b, height h)?", choices:["½ × b × h","b + h","b × h","(b × h) / 2"], answer:"½ × b × h"},
+{q:"Heron's formula area: which?", choices:["√[s(s−a)(s−b)(s−c)]","a² + b²","(a+b+c)/4","(a+b+c)"], answer:"√[s(s−a)(s−b)(s−c)]"},
+{q:"Area of trapezoid (bases a,b; height h)?", choices:["½ × (a + b) × h","(a + b) × h","a + b","a × h"], answer:"½ × (a + b) × h"},
+{q:"Sum of interior angles (n-sided)?", choices:["(n − 2) × 180°","n × 180°","180°/n","(n + 2) × 180°"], answer:"(n − 2) × 180°"}
+];
+
+// Utility pickN (keeps your arrays unchanged)
+function pickN(arr, n, exclude){
+  const pool = arr.filter(x => x !== exclude);
+  const out = [];
+  while(out.length < n && pool.length){
+    const i = Math.floor(Math.random()*pool.length);
+    out.push(pool.splice(i,1)[0]);
+  }
+  return out;
+}
+
+// Build SCIENCE MCQ exactly as you had
+const SCIENCE_MCQ = [];
+for(const term of SCIENCE_TERMS){
+  const def = SCIENCE_DEFS[term];
+  if(!def) continue;
+  const distractors = pickN(SCIENCE_TERMS, 3, term);
+  const choices = [term, ...distractors].sort(()=>Math.random()-0.5);
+  SCIENCE_MCQ.push({q: def, choices: choices, answer: term});
+}
+
+// Build ENGLISH_BANK exactly as you had (keeping strings strictly)
+const ENGLISH_BANK = [];
+ENGLISH_MCQS.forEach(x=> ENGLISH_BANK.push(x));
+SYNONYMS.forEach(x=> ENGLISH_BANK.push(x));
+PREFIX_TARGETS.forEach(item=>{
+  const prefixes = pickN(['in','dis','un','non','im','ir','il','re','pre','ex'],3,item.correct);
+  const choices = [item.correct,...prefixes].sort(()=>Math.random()-0.5);
+  ENGLISH_BANK.push({q:`Which prefix completes: ${item.blank}`, choices:choices, answer:item.correct});
+});
+PLURALS.forEach(p=>{
+  const distract = pickN(PLURALS.map(x=>x.plural),3,p.plural);
+  const choices = [p.plural,...distract].sort(()=>Math.random()-0.5);
+  ENGLISH_BANK.push({q:`Plural form of '${p.sing}'?`, choices:choices, answer:p.plural});
+});
+
+const MATH_BANK = MATH_ITEMS.slice();
+
+const GAMES = {
+  claw: ENGLISH_BANK,
+  fishing: SCIENCE_MCQ,
+  balloon: MATH_BANK
+};
+
+// --------------------------
+// Grade & pass thresholds (user requested)
+const PASS_THRESHOLDS = {
+  '7': 75,
+  '8': 80,
+  '9': 85,
+  '10':85,
+  '11':85,
+  '12':85
+};
+
+// --------------------------
+// Game state variables
+let currentGame = '';
+let userName = '';
+let userGrade = '';
+let scores = { claw:0, fishing:0, balloon:0 };
+let attempts = { claw:0, fishing:0, balloon:0 };
+let corrects = { claw:0, fishing:0, balloon:0 };
+
+// --------------------------
+// DOM references
+const modal = document.getElementById('modal');
+const qTitleEl = document.getElementById('qTitle');
+const qChoicesEl = document.getElementById('qChoices');
+const feedbackEl = document.getElementById('feedback');
+
+const nameModal = document.getElementById('nameModal');
+const startButton = document.getElementById('startButton');
+const userNameInput = document.getElementById('userNameInput');
+const userGradeSelect = document.getElementById('userGradeSelect');
+const welcomeMessage = document.getElementById('welcomeMessage');
+
+// scoreboard spans
+const clawScoreEl = document.getElementById('clawScore');
+const fishScoreEl = document.getElementById('fishScore');
+const balloonScoreEl = document.getElementById('balloonScore');
+const clawAttemptsEl = document.getElementById('clawAttempts');
+const fishAttemptsEl = document.getElementById('fishAttempts');
+const balloonAttemptsEl = document.getElementById('balloonAttempts');
+const clawCorrectEl = document.getElementById('clawCorrect');
+const fishCorrectEl = document.getElementById('fishCorrect');
+const balloonCorrectEl = document.getElementById('balloonCorrect');
+const clawPctEl = document.getElementById('clawPct');
+const fishPctEl = document.getElementById('fishPct');
+const balloonPctEl = document.getElementById('balloonPct');
+const clawPassEl = document.getElementById('clawPass');
+const fishPassEl = document.getElementById('fishPass');
+const balloonPassEl = document.getElementById('balloonPass');
+
+// --------------------------
+// Init UI
+function showSection(id){
+  const sections = ['home','claw-game','fishing-game','balloon-game','about','leaderboard'];
+  sections.forEach(s => {
+    const el = document.getElementById(s);
+    if(el) el.classList.remove('active');
+  });
+  const target = document.getElementById(id);
+  if(target) target.classList.add('active');
+}
+
+// Update scoreboard UI
+function updateScoresUI(){
+  clawScoreEl.textContent = scores.claw;
+  fishScoreEl.textContent = scores.fishing;
+  balloonScoreEl.textContent = scores.balloon;
+  clawAttemptsEl.textContent = attempts.claw;
+  fishAttemptsEl.textContent = attempts.fishing;
+  balloonAttemptsEl.textContent = attempts.balloon;
+  clawCorrectEl.textContent = corrects.claw;
+  fishCorrectEl.textContent = corrects.fishing;
+  balloonCorrectEl.textContent = corrects.balloon;
+  clawPctEl.textContent = pct(corrects.claw, attempts.claw) + '%';
+  fishPctEl.textContent = pct(corrects.fishing, attempts.fishing) + '%';
+  balloonPctEl.textContent = pct(corrects.balloon, attempts.balloon) + '%';
+  // pass badges
+  clawPassEl.textContent = userGrade ? `Pass: ${PASS_THRESHOLDS[userGrade]}%` : 'Pass: --';
+  fishPassEl.textContent = userGrade ? `Pass: ${PASS_THRESHOLDS[userGrade]}%` : 'Pass: --';
+  balloonPassEl.textContent = userGrade ? `Pass: ${PASS_THRESHOLDS[userGrade]}%` : 'Pass: --';
+}
+
+function pct(num, den){ return den === 0 ? 0 : Math.round((num / den) * 100); }
+
+// --------------------------
+// Audio helper (simple)
+function playSound(id){
+  try{ const a = document.getElementById(id); a.currentTime = 0; a.play().catch(()=>{}); } catch(e){}
+}
+
+// --------------------------
+// Modal MCQ behavior (game paused when modal open)
+let pausedGames = { claw:false, fishing:false, balloon:false };
+
+function showMCQModal(gameKey, onClose){
+  pausedGames[gameKey] = true;
+  const bank = GAMES[gameKey];
+  if(!bank || bank.length === 0){
+    qTitleEl.textContent = "No questions available.";
+    qChoicesEl.innerHTML = '';
+    modal.style.display = 'block';
+    return;
+  }
+  // pick random question
+  const qObj = bank[Math.floor(Math.random() * bank.length)];
+  qTitleEl.textContent = qObj.q;
+  qChoicesEl.innerHTML = '';
+  feedbackEl.textContent = '';
+  attempts[gameKey] = (attempts[gameKey] || 0) + 1;
+  // render choices
+  qObj.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice;
+    btn.addEventListener('click', () => {
+      // prevent double
+      [...qChoicesEl.children].forEach(b => b.disabled = true);
+      if(choice === qObj.answer){
+        feedbackEl.textContent = '✅ Correct!';
+        scores[gameKey] = (scores[gameKey] || 0) + 1;
+        corrects[gameKey] = (corrects[gameKey] || 0) + 1;
+        updateScoresUI();
+        playSound('sGrab');
+      } else {
+        feedbackEl.textContent = '❌ Wrong — correct: ' + qObj.answer;
+        playSound('sPop');
+      }
+      // resume after a short delay
+      setTimeout(() => {
+        modal.style.display = 'none';
+        feedbackEl.textContent = '';
+        pausedGames[gameKey] = false;
+        if(typeof onClose === 'function') onClose();
+      }, 900);
+    }, { once: true });
+    qChoicesEl.appendChild(btn);
+  });
+  modal.style.display = 'block';
+}
+
+// manual close
+function closeModal(){
+  modal.style.display = 'none';
+  pausedGames.claw = pausedGames.fishing = pausedGames.balloon = false;
+}
+
+// --------------------------
+// Video modal
+function openVideoModal(gameKey){
+  const videos = {
+    claw: [
+      {title:'Grammar Practice', url:'https://www.youtube.com/embed/QXVzmzhxWWc'},
+      {title:'Synonyms Practice', url:'https://www.youtube.com/embed/xJmUQxzMSEM'},
+      {title:'Prefixes', url:'https://www.youtube.com/embed/QXVzmzhxWWc'},
+      {title:'Plurals', url:'https://www.youtube.com/embed/QXVzmzhxWWc'}
+    ],
+    fishing: [
+      {title:'Science Basics 1', url:'https://www.youtube.com/embed/QXVzmzhxWWc'},
+      {title:'Science Basics 2', url:'https://www.youtube.com/embed/xJmUQxzMSEM'}
+    ],
+    balloon: [
+      {title:'Addition & Subtraction', url:'https://www.youtube.com/embed/5hG8e9jGeaA'},
+      {title:'Multiplication & Division', url:'https://www.youtube.com/embed/5hG8e9jGeaA'},
+      {title:'Fractions', url:'https://www.youtube.com/embed/5hG8e9jGeaA'},
+      {title:'Geometry basics', url:'https://www.youtube.com/embed/cEwJlC5P0Ho'}
+    ]
+  };
+  let vm = document.getElementById('videoModal');
+  vm.innerHTML = '';
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = 'Close';
+  closeBtn.style.marginBottom = '8px';
+  closeBtn.onclick = () => vm.style.display = 'none';
+  vm.appendChild(closeBtn);
+
+  const list = document.createElement('div');
+  list.className = 'video-links';
+  (videos[gameKey] || []).forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'btn-game';
+    b.textContent = v.title;
+    b.onclick = () => {
+      list.innerHTML = '';
+      const iframe = document.createElement('iframe');
+      iframe.width = '560';
+      iframe.height = '315';
+      iframe.src = v.url;
+      iframe.frameBorder = '0';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      list.appendChild(iframe);
+    };
+    list.appendChild(b);
+  });
+  vm.appendChild(list);
+  vm.style.display = 'block';
+}
+
+// --------------------------
+// Leaderboard (localStorage)
+// structure: key 'enscima_lb' -> object { game: [ {name,grade,score,percent,timestamp}, ... ], ... }
+function loadLeaderboardData(){
+  try {
+    const raw = localStorage.getItem('enscima_lb');
+    return raw ? JSON.parse(raw) : {};
+  } catch(e){ return {}; }
+}
+function saveLeaderboardData(data){
+  localStorage.setItem('enscima_lb', JSON.stringify(data));
+}
+function submitScore(gameKey){
+  if(!userName || !userGrade){ alert('Enter your name and grade first (Start screen).'); return; }
+  const data = loadLeaderboardData();
+  if(!data[gameKey]) data[gameKey] = [];
+  const attemptsCount = attempts[gameKey] || 0;
+  const correctCount = corrects[gameKey] || 0;
+  const percentScore = attemptsCount ? Math.round((correctCount / attemptsCount) * 100) : 0;
+  const entry = {
+    name: userName,
+    grade: userGrade,
+    score: scores[gameKey] || 0,
+    percent: percentScore,
+    ts: Date.now()
+  };
+  data[gameKey].push(entry);
+  // keep only top 30 for space
+  data[gameKey] = data[gameKey].sort((a,b)=> b.score - a.score || b.percent - a.percent).slice(0,30);
+  saveLeaderboardData(data);
+  alert('Score submitted to leaderboard!');
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  const container = document.getElementById('leaderboardList');
+  const game = document.getElementById('lbGameSelect').value;
+  const gradeFilter = document.getElementById('lbGradeSelect').value;
+  const data = loadLeaderboardData();
+  container.innerHTML = '';
+  const list = data[game] || [];
+  const filtered = gradeFilter ? list.filter(x => x.grade === gradeFilter) : list;
+  if(filtered.length === 0){
+    container.innerHTML = '<p>No entries yet.</p>';
+    return;
+  }
+  const header = document.createElement('div');
+  header.className = 'row';
+  header.innerHTML = '<strong>Student</strong><strong>Score / %</strong>';
+  container.appendChild(header);
+  filtered.forEach((e, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const left = document.createElement('div');
+    left.innerHTML = `<strong>${idx+1}. ${escapeHtml(e.name)}</strong><div class="small">Grade ${e.grade}</div>`;
+    const right = document.createElement('div');
+    right.innerHTML = `<strong>${e.score}</strong> <div class="small">${e.percent}%</div>`;
+    row.appendChild(left);
+    row.appendChild(right);
+    container.appendChild(row);
+  });
+}
+function clearLeaderboard(){
+  if(!confirm('Clear all leaderboard data (localStorage)?')) return;
+  localStorage.removeItem('enscima_lb');
+  renderLeaderboard();
+}
+
+// --------------------------
+// Utility to escape HTML in names
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// --------------------------
+// Game implementations (claw, fishing, balloon)
+// We'll preserve your original visuals and logic; tweak some numbers to make the fish reachable and add bombs and twists
+// --------------------------
+
+// --- CLAW ---
+const clawCanvas = document.getElementById('clawCanvas');
+const clawCtx = clawCanvas.getContext('2d');
+let clawState = { x:(clawCanvas.width-60)/2, w:60, y:20, ropeLen:20, falling:false, returning:false, holding:null };
+let clawShapes = [];
+
+function initClaw(){
+  clawShapes = [];
+  for(let i=0;i<14;i++){
+    const s = 22 + Math.random()*28;
+    clawShapes.push({
+      x: Math.random()*(clawCanvas.width - s - 20) + 10,
+      y: clawCanvas.height - (60 + Math.random()*140),
+      s:s, c:`hsl(${Math.floor(Math.random()*360)},70%,60%)`, caught:false
+    });
+  }
+  clawState.x = (clawCanvas.width-60)/2;
+  clawState.ropeLen = 20;
+  clawState.falling=false; clawState.returning=false; clawState.holding=null;
+  // reset per-game counters (but do not reset name/grade)
+  scores.claw = 0; attempts.claw = 0; corrects.claw = 0;
+  updateScoresUI();
+}
+
+function drawClaw(){
+  clawCtx.clearRect(0,0,clawCanvas.width,clawCanvas.height);
+  clawShapes.forEach(s=>{
+    if(s.caught) return;
+    const t = Math.floor(s.s) % 3;
+    clawCtx.fillStyle = s.c;
+    if(t===0){clawCtx.beginPath();clawCtx.arc(s.x+s.s/2,s.y+s.s/2,s.s/2,0,Math.PI*2);clawCtx.fill();}
+    else if(t===1){clawCtx.fillRect(s.x,s.y,s.s,s.s);}
+    else {clawCtx.beginPath();clawCtx.moveTo(s.x+s.s/2,s.y);clawCtx.lineTo(s.x,s.y+s.s);clawCtx.lineTo(s.x+s.s,s.y+s.s);clawCtx.closePath();clawCtx.fill();}
+  });
+
+  const anchorX = clawState.x + clawState.w/2;
+  clawCtx.strokeStyle='#333'; clawCtx.lineWidth=2;
+  clawCtx.beginPath(); clawCtx.moveTo(anchorX,0); clawCtx.lineTo(anchorX, clawState.y + clawState.ropeLen); clawCtx.stroke();
+
+  const clawY = clawState.y + clawState.ropeLen;
+  clawCtx.fillStyle = '#222'; clawCtx.fillRect(anchorX-16, clawY, 32, 12);
+
+  const armOpen = clawState.holding ? 6 : 18;
+  clawCtx.strokeStyle='#111'; clawCtx.lineWidth=3;
+  clawCtx.beginPath(); clawCtx.moveTo(anchorX-8, clawY+6); clawCtx.lineTo(anchorX-8-armOpen, clawY+6+20); clawCtx.stroke();
+  clawCtx.beginPath(); clawCtx.moveTo(anchorX+8, clawY+6); clawCtx.lineTo(anchorX+8+armOpen, clawY+6+20); clawCtx.stroke();
+
+  if(clawState.holding){
+    const g = clawState.holding;
+    const gx = anchorX - g.s/2;
+    const gy = clawY + 28;
+    clawCtx.fillStyle = g.c;
+    const t = Math.floor(g.s) % 3;
+    if(t===0){clawCtx.beginPath();clawCtx.arc(gx+g.s/2,gy+g.s/2,g.s/2,0,Math.PI*2);clawCtx.fill();}
+    else if(t===1){clawCtx.fillRect(gx,gy,g.s,g.s);}
+    else{clawCtx.beginPath();clawCtx.moveTo(gx+g.s/2,gy);clawCtx.lineTo(gx,gy+g.s);clawCtx.lineTo(gx+g.s,gy+g.s);clawCtx.closePath();clawCtx.fill();}
+  }
+}
+
+function updateClaw(){
+  if(pausedGames.claw) return;
+  if(clawState.falling){
+    if(clawState.ropeLen < clawCanvas.height - 60){
+      clawState.ropeLen += 6;
+      if(!clawState.holding){
+        const grabY = clawState.y + clawState.ropeLen + 28;
+        const anchorX = clawState.x + clawState.w/2;
+        let candidate=null, best=-Infinity;
+        for(const s of clawShapes){
+          if(s.caught) continue;
+          const sx = s.x + s.s/2;
+          const sy = s.y + s.s/2;
+          const dx = Math.abs(sx - anchorX);
+          const dy = Math.abs(sy - grabY);
+          if(dy < 60 + s.s/2){
+            const align = Math.max(0, 1 - dx / (80 + s.s));
+            const sizeF = Math.max(0.3, 1 - (s.s - 18) / 60);
+            const score = align*0.75 + sizeF*0.25 - (dy/200);
+            if(score > best){ best = score; candidate = s; }
+          }
+        }
+        if(candidate){
+          // small twist: add a rare "bomb" shape (if color dark), here we keep original shapes only
+          const prob = Math.min(0.97, Math.max(0.12, best*1.05 + 0.18));
+          if(Math.random() < prob){
+            candidate.caught = true;
+            clawState.holding = candidate;
+            playSound('sGrab');
+          }
+        }
+      }
+    } else {
+      clawState.falling = false;
+      clawState.returning = true;
+      // show English MCQ (score awarded on correct answer)
+      showMCQModal('claw', () => {});
+    }
+  } else if(clawState.returning){
+    if(clawState.ropeLen > 20) clawState.ropeLen -= 6;
+    else {
+      clawState.returning = false;
+      clawState.holding = null;
+    }
+  }
+}
+
+function clawLoop(){
+  if(currentGame !== 'claw') return;
+  drawClaw(); updateClaw();
+  requestAnimationFrame(clawLoop);
+}
+
+// --- FISHING ---
+const fishCanvas = document.getElementById('fishingCanvas');
+const fishCtx = fishCanvas.getContext('2d');
+let fishes = [], bombs = [];
+let net = { x:(fishCanvas.width-80)/2, w:120, lowered:false, depth:0, autoTimer:null }; // wider net for reachability
+
+function initFishing(){
+  fishes = [];
+  bombs = [];
+  for(let i=0;i<10;i++){
+    fishes.push({
+      x: Math.random()*(fishCanvas.width-60)+30,
+      y: Math.random()*(fishCanvas.height/2)+60,
+      size: 14 + Math.random()*18,
+      speed: 0.6 + Math.random()*1.1,
+      dir: Math.random()<0.5?1:-1,
+      caught:false,
+      c:`hsl(${Math.floor(Math.random()*360)},70%,60%)`
+    });
+  }
+  // bombs/twists
+  for(let i=0;i<4;i++){
+    bombs.push({
+      x: Math.random()*(fishCanvas.width-40)+20,
+      y: Math.random()*(fishCanvas.height/2)+80,
+      r:12,
+      speed:0.6 + Math.random()*0.8,
+      dir:Math.random()<0.5?1:-1,
+      active:true
+    });
+  }
+  net.x = (fishCanvas.width - net.w)/2;
+  net.lowered=false; net.depth=0;
+  if(net.autoTimer){ clearTimeout(net.autoTimer); net.autoTimer=null; }
+  // reset scores
+  scores.fishing = 0; attempts.fishing = 0; corrects.fishing = 0;
+  updateScoresUI();
+}
+
+function drawFishing(){
+  fishCtx.clearRect(0,0,fishCanvas.width,fishCanvas.height);
+  const grad = fishCtx.createLinearGradient(0,0,0,fishCanvas.height);
+  grad.addColorStop(0,'#b8e0ff'); grad.addColorStop(1,'#7ec8ff');
+  fishCtx.fillStyle = grad; fishCtx.fillRect(0,0,fishCanvas.width,fishCanvas.height);
+
+  fishes.forEach(f=>{
+    if(f.caught) return;
+    fishCtx.fillStyle = f.c;
+    fishCtx.beginPath(); fishCtx.ellipse(f.x,f.y,f.size,f.size*0.6,0,0,Math.PI*2); fishCtx.fill();
+    fishCtx.fillStyle = f.c; fishCtx.beginPath();
+    if(f.dir>0){ fishCtx.moveTo(f.x-f.size,f.y); fishCtx.lineTo(f.x-f.size-10,f.y-8); fishCtx.lineTo(f.x-f.size-10,f.y+8); }
+    else { fishCtx.moveTo(f.x+f.size,f.y); fishCtx.lineTo(f.x+f.size+10,f.y-8); fishCtx.lineTo(f.x+f.size+10,f.y+8); }
+    fishCtx.closePath(); fishCtx.fill();
+    fishCtx.fillStyle='white'; fishCtx.beginPath(); fishCtx.arc(f.x+6*f.dir,f.y-5,3,0,Math.PI*2); fishCtx.fill();
+    fishCtx.fillStyle='black'; fishCtx.beginPath(); fishCtx.arc(f.x+6*f.dir,f.y-5,1.2,0,Math.PI*2); fishCtx.fill();
+  });
+
+  bombs.forEach(b=>{
+    if(!b.active) return;
+    fishCtx.beginPath(); fishCtx.fillStyle='#333'; fishCtx.arc(b.x,b.y,b.r,0,Math.PI*2); fishCtx.fill();
+    fishCtx.strokeStyle='#ffdd55'; fishCtx.beginPath(); fishCtx.moveTo(b.x,b.y-b.r); fishCtx.lineTo(b.x,b.y-b.r-8); fishCtx.stroke();
+  });
+
+  fishCtx.fillStyle='#0047ab'; fishCtx.fillRect(net.x, fishCanvas.height - 28, net.w, 28);
+  if(net.lowered){
+    fishCtx.fillStyle='rgba(255,255,255,0.45)'; fishCtx.fillRect(net.x, fishCanvas.height - 28 - net.depth, net.w, net.depth);
+    fishCtx.strokeStyle='#0047ab'; fishCtx.strokeRect(net.x, fishCanvas.height - 28 - net.depth, net.w, net.depth);
+  }
+}
+
+function updateFishing(){
+  if(pausedGames.fishing) return;
+  fishes.forEach(f=>{
+    f.x += f.speed * f.dir;
+    if(f.x < 20 || f.x > fishCanvas.width - 20) f.dir *= -1;
+    f.y += Math.sin(Date.now()/700 + f.x)*0.2;
+  });
+  bombs.forEach(b=>{
+    if(!b.active) return;
+    b.x += b.speed * b.dir;
+    if(b.x < 15 || b.x > fishCanvas.width - 15) b.dir *= -1;
+  });
+
+  if(net.lowered && net.depth>0){
+    const top = fishCanvas.height - 28 - net.depth;
+    const left = net.x; const right = net.x + net.w;
+    fishes.forEach(f=>{
+      if(f.caught) return;
+      if(f.x > left - f.size/2 && f.x < right + f.size/2 && f.y > top && f.y < fishCanvas.height - 28){
+        const centerX = (left+right)/2;
+        const align = Math.max(0, 1 - Math.abs(f.x - centerX) / (net.w/2 + f.size));
+        const depthFactor = Math.min(1, net.depth / 160);
+        // make fish more reachable by raising base probability and wider net
+        const prob = 0.35 + align*0.6*depthFactor;
+        if(Math.random() < prob){
+          f.caught = true; playSound('sSplash');
+          // show MCQ - only award point if correct answer
+          showMCQModal('fishing', ()=>{ });
+        }
+      }
+    });
+    bombs.forEach(b=>{
+      if(!b.active) return;
+      if(b.x > left - b.r && b.x < right + b.r && b.y > top && b.y < fishCanvas.height - 28){
+        b.active = false; playSound('sPop');
+        // bomb penalizes by subtracting one correct if possible
+        if(scores.fishing > 0) scores.fishing = Math.max(0, scores.fishing - 1);
+        updateScoresUI();
+        // show MCQ (a penalty question)
+        showMCQModal('fishing', ()=>{ });
+      }
+    });
+  }
+
+  if(net.lowered && net.autoTimer === null){
+    net.autoTimer = setTimeout(()=>{
+      const up = setInterval(()=>{
+        net.depth -= 8;
+        if(net.depth <= 0){ net.depth = 0; net.lowered=false; clearInterval(up); net.autoTimer=null; }
+      }, 30);
+    }, 700);
+  }
+}
+
+function fishLoop(){ if(currentGame !== 'fishing') return; drawFishing(); updateFishing(); requestAnimationFrame(fishLoop); }
+
+// --- BALLOON ---
+const balloonCanvas = document.getElementById('balloonCanvas');
+const balloonCtx = balloonCanvas.getContext('2d');
+let balloonsArr = [], bullets = [], shooter = { x:(balloonCanvas.width-60)/2, y: balloonCanvas.height - 40, w:60, h:20 };
+
+function initBalloons(){
+  balloonsArr = []; bullets = [];
+  for(let i=0;i<12;i++){
+    balloonsArr.push({
+      x: Math.random()*(balloonCanvas.width-60)+30,
+      y: Math.random()*-360,
+      r: 14 + Math.random()*12,
+      speed: 0.5 + Math.random()*1.1,
+      alive:true,
+      hue: Math.floor(Math.random()*360)
+    });
+  }
+  shooter.x = (balloonCanvas.width - shooter.w)/2;
+  scores.balloon = 0; attempts.balloon = 0; corrects.balloon = 0;
+  updateScoresUI();
+}
+
+function drawBalloons(){
+  balloonCtx.clearRect(0,0,balloonCanvas.width,balloonCanvas.height);
+  const g = balloonCtx.createLinearGradient(0,0,0,balloonCanvas.height);
+  g.addColorStop(0,'#e0f7ff'); g.addColorStop(1,'#c7f0ff'); balloonCtx.fillStyle = g; balloonCtx.fillRect(0,0,balloonCanvas.width,balloonCanvas.height);
+  balloonsArr.forEach(b=>{
+    if(!b.alive) return;
+    balloonCtx.beginPath(); balloonCtx.ellipse(b.x,b.y,b.r*0.9,b.r*1.05,0,0,Math.PI*2);
+    balloonCtx.fillStyle = `hsl(${b.hue},85%,60%)`; balloonCtx.fill();
+    balloonCtx.beginPath(); balloonCtx.ellipse(b.x - b.r*0.25, b.y - b.r*0.35, b.r*0.18, b.r*0.28, 0,0,Math.PI*2); balloonCtx.fillStyle='rgba(255,255,255,0.5)'; balloonCtx.fill();
+    balloonCtx.strokeStyle='rgba(0,0,0,0.12)'; balloonCtx.beginPath(); balloonCtx.moveTo(b.x,b.y + b.r*1.05); balloonCtx.quadraticCurveTo(b.x+6,b.y+b.r*1.4,b.x+4,b.y+b.r*1.9); balloonCtx.stroke();
+  });
+  balloonCtx.fillStyle='#0033aa'; balloonCtx.fillRect(shooter.x, shooter.y, shooter.w, shooter.h);
+  bullets.forEach(bu=>{ balloonCtx.fillStyle='#ffd700'; balloonCtx.fillRect(bu.x, bu.y, bu.w, bu.h); });
+}
+
+function updateBalloons(){
+  if(pausedGames.balloon) return;
+  for(let i = bullets.length -1; i >= 0; i--){
+    bullets[i].y -= bullets[i].speed;
+    if(bullets[i].y < -20) bullets.splice(i,1);
+  }
+  balloonsArr.forEach(b=>{
+    if(!b.alive) return;
+    b.y += b.speed;
+    b.x += Math.sin((b.y + b.r)*0.01)*0.4;
+    if(b.y - b.r > balloonCanvas.height){ b.y = -20 - Math.random()*260; b.x = Math.random()*(balloonCanvas.width-60)+30; }
+  });
+  for(let bi = bullets.length -1; bi >= 0; bi--){
+    const bu = bullets[bi];
+    for(let bj = 0; bj < balloonsArr.length; bj++){
+      const b = balloonsArr[bj];
+      if(!b.alive) continue;
+      const dx = bu.x - b.x, dy = bu.y - b.y;
+      const dist = Math.hypot(dx,dy);
+      if(dist < b.r + Math.max(bu.w, bu.h)){
+        b.alive = false; bullets.splice(bi,1); playSound('sPop');
+        // pause the balloon game and show a math question before awarding a point
+        attempts.balloon = (attempts.balloon || 0) + 1;
+        pausedGames.balloon = true;
+        showMCQModal('balloon', ()=>{ pausedGames.balloon = false; });
+        break;
+      }
+    }
+  }
+}
+
+function balloonLoop(){ if(currentGame !== 'balloon') return; drawBalloons(); updateBalloons(); requestAnimationFrame(balloonLoop); }
+
+// --------------------------
+// Input controls (keyboard + touch)
+// --------------------------
+window.addEventListener('keydown', (e)=>{
+  if(!currentGame) return;
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if(currentGame === 'claw'){
+    if(e.key === 'ArrowLeft') clawState.x = Math.max(0, clawState.x - 14);
+    else if(e.key === 'ArrowRight') clawState.x = Math.min(clawCanvas.width - clawState.w, clawState.x + 14);
+    else if(e.key === ' '){ if(!clawState.falling && !clawState.returning){ clawState.falling = true; clawState.ropeLen = 20; attempts.claw = (attempts.claw||0); } }
+  } else if(currentGame === 'fishing'){
+    if(e.key === 'ArrowLeft'){ net.x = Math.max(0, net.x - 16); }
+    else if(e.key === 'ArrowRight'){ net.x = Math.min(fishCanvas.width - net.w, net.x + 16); }
+    else if(e.key === ' '){
+      if(!net.lowered){ net.lowered = true; net.depth = 0; if(net.autoTimer) { clearTimeout(net.autoTimer); net.autoTimer=null; }
+        const down = setInterval(()=>{ net.depth += 12; if(net.depth >= 160) clearInterval(down); }, 30);
+      }
+    }
+  } else if(currentGame === 'balloon'){
+    if(e.key === 'ArrowLeft') shooter.x = Math.max(0, shooter.x - 18);
+    else if(e.key === 'ArrowRight') shooter.x = Math.min(balloonCanvas.width - shooter.w, shooter.x + 18);
+    else if(e.key === ' ' && !pausedGames.balloon) {
+      bullets.push({ x: shooter.x + shooter.w/2 - 3, y: shooter.y, w:6, h:12, speed:6 });
+      attempts.balloon = (attempts.balloon || 0) + 1;
+    }
+  }
+});
+
+// touch buttons: claw
+document.getElementById('clawLeft').addEventListener('touchstart', e=>{ e.preventDefault(); clawState.x = Math.max(0, clawState.x - 18); });
+document.getElementById('clawRight').addEventListener('touchstart', e=>{ e.preventDefault(); clawState.x = Math.min(clawCanvas.width - clawState.w, clawState.x + 18); });
+document.getElementById('clawDrop').addEventListener('touchstart', e=>{ e.preventDefault(); if(!clawState.falling && !clawState.returning){ clawState.falling = true; clawState.ropeLen = 20; attempts.claw = (attempts.claw || 0); } });
+
+// fishing touch
+document.getElementById('fishLeft').addEventListener('touchstart', e=>{ e.preventDefault(); net.x = Math.max(0, net.x - 20); });
+document.getElementById('fishRight').addEventListener('touchstart', e=>{ e.preventDefault(); net.x = Math.min(fishCanvas.width - net.w, net.x + 20); });
+document.getElementById('fishNet').addEventListener('touchstart', e=>{ e.preventDefault(); if(!net.lowered){ net.lowered = true; net.depth = 0; if(net.autoTimer) { clearTimeout(net.autoTimer); net.autoTimer=null; } const down = setInterval(()=>{ net.depth += 12; if(net.depth >= 160) clearInterval(down); }, 30); } });
+
+// balloon touch
+document.getElementById('ballLeft').addEventListener('touchstart', e=>{ e.preventDefault(); shooter.x = Math.max(0, shooter.x - 20); });
+document.getElementById('ballRight').addEventListener('touchstart', e=>{ e.preventDefault(); shooter.x = Math.min(balloonCanvas.width - shooter.w, shooter.x + 20); });
+document.getElementById('ballShoot').addEventListener('touchstart', e=>{ e.preventDefault(); if(!pausedGames.balloon){ bullets.push({ x: shooter.x + shooter.w/2 -3, y: shooter.y, w:6, h:12, speed:6 }); attempts.balloon = (attempts.balloon || 0) + 1; } });
+
+// --------------------------
+// Start / reset / submit / name handling
+// --------------------------
+function start(gameKey){
+  currentGame = gameKey;
+  showSection(gameKey + '-game');
+  if(gameKey === 'claw'){ initClaw(); clawLoop(); }
+  if(gameKey === 'fishing'){ initFishing(); fishLoop(); }
+  if(gameKey === 'balloon'){ initBalloons(); balloonLoop(); }
+  updateScoresUI();
+}
+
+// Reset a specific game's counters and re-init visuals
+function resetGame(gameKey){
+  if(gameKey === 'claw'){ initClaw(); }
+  if(gameKey === 'fishing'){ initFishing(); }
+  if(gameKey === 'balloon'){ initBalloons(); }
+  updateScoresUI();
+  alert('Reset ' + gameKey + ' game.');
+}
+
+// Name modal handling
+window.addEventListener('DOMContentLoaded', ()=>{
+  nameModal.style.display = 'block';
+  showSection('home');
+});
+
+startButton.addEventListener('click', ()=>{
+  const name = userNameInput.value.trim();
+  const grade = userGradeSelect.value;
+  if(!name){ alert('Please enter your name!'); return; }
+  if(!grade){ alert('Please select your grade (7-12)!'); return; }
+  userName = name; userGrade = grade;
+  nameModal.style.display = 'none';
+  welcomeMessage.textContent = `Welcome, ${userName} (Grade ${userGrade}) — choose a game!`;
+  updateScoresUI();
+  // set leaderboard filters to default
+  document.getElementById('lbGradeSelect').value = '';
+  document.getElementById('lbGameSelect').value = 'claw';
+});
+
+// --------------------------
+// Leaderboard UI interactions
+document.getElementById('lbGameSelect').addEventListener('change', renderLeaderboard);
+document.getElementById('lbGradeSelect').addEventListener('change', renderLeaderboard);
+
+// --------------------------
+// Submit score helper (already above) - wrapper to ensure accuracy computed
+function submitScore(gameKey){
+  // compute percent: correct / attempts (rounded)
+  const attemptsCount = attempts[gameKey] || 0;
+  const correctCount = corrects[gameKey] || 0;
+  if(attemptsCount === 0){
+    if(!confirm('You have no attempts recorded for this game. Submit score anyway?')) return;
+  }
+  // store leaderboard entry
+  const data = loadLeaderboardData();
+  if(!data[gameKey]) data[gameKey] = [];
+  const entry = {
+    name: userName || 'Unknown',                                               
+    grade: userGrade || '0',
+    score: scores[gameKey] || 0,
+    percent: attemptsCount ? Math.round((correctCount/attemptsCount)*100) : 0,
+    ts: Date.now()
+  };
+  data[gameKey].push(entry);
+  data[gameKey] = data[gameKey].sort((a,b)=> b.score - a.score || b.percent - a.percent).slice(0,50);
+  saveLeaderboardData(data);
+  alert('Score submitted! Check Leaderboard.');
+  renderLeaderboard();
+}
+
+// --------------------------
+// Small unlock for mobile audio
+window.addEventListener('touchstart', ()=>{ try{ document.getElementById('sGrab').play().then(()=>{ document.getElementById('sGrab').pause(); document.getElementById('sGrab').currentTime = 0; }).catch(()=>{}); }catch(e){} }, { once:true });
+
+// --------------------------
+// Initial rendering
+updateScoresUI();
+renderLeaderboard();
+
+</script>
+</body>
+</html>
